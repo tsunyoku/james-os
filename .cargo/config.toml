@@ -1,2 +1,10 @@
 [build]
-target = "x86_64-unknown-none"
+target = "x86_64-james-os.json"
+
+[unstable]
+json-target-spec = true
+build-std-features = ["compiler-builtins-mem"]
+build-std = ["core", "compiler_builtins"]
+
+[target.'cfg(target_os = "none")']
+runner = "bootimage runner"
