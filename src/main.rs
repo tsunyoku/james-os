@@ -1,25 +1,22 @@
 #![no_std]
 #![no_main]
 
+pub mod vga;
+
 use core::panic::PanicInfo;
 
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
+    println!("Received a panic: {}", _info);
+
     loop {}
 }
 
-static JAMES_TSUNYOKU: &[u8] = b"JAMES TSUNYOKU";
+static JAMES_TSUNYOKU: &str = "JAMES TSUNYOKU\nMORE JAMES TSUNYOKU\nYET ANOTHER JAMES TSUNYOKU";
 
 #[unsafe(no_mangle)]
 pub extern "C" fn _start() -> ! {
-    let vga_buffer = 0xb8000 as *mut u8;
-
-    for (i, &byte) in JAMES_TSUNYOKU.iter().enumerate() {
-        unsafe {
-            *vga_buffer.offset(i as isize * 2) = byte;
-            *vga_buffer.offset(i as isize * 2 + 1) = 0xb;
-        }
-    }
+    println!("{}", JAMES_TSUNYOKU);
 
     loop {}
 }
