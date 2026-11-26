@@ -1,0 +1,9 @@
+Welcome to my insanity. I'm desperately trying to cling on to any passion I have for programming, so I'm pivoting to some other areas I don't usually work in and keeping myself accountable by open sourcing this I guess...
+
+Without turning this into some doomerism blog post, in recent times I've felt pretty burnt out in general and my passion for the things I used to love doing in the software sphere is slipping away. I don't think it needs to be said why I feel this way, if you have opened your eyes even once in the past 36 months then you can figure why.
+
+I don't really know how this project will evolve (or if it will at all), but I'm going to try. This is my attempt at holding on to what once was. I miss when programming felt like an active challenge to me where the solutions aren't trivialised. Part of that is likely my fault for not trying other things as I've gotten more senior, but this modern era where writing the code is allegedly the easiest part has made that much worse. I feel my brain just sits dormant.
+
+My goal here is to start with [Writing an OS in Rust](https://os.phil-opp.com/), then refactor things to use [Limine](https://github.com/limine-bootloader/limine), and then move on to other resources such as [OS Development Wiki](https://osdev.org/) to actually build the OS. That said I'm unsure how my choice to use Rust will age given the latter is very focused on C (as are most resources on this topic)
+
+I've told myself that if I really want to engage my brain for this that I need to ban LLM usage, and I certainly intend on writing all the code myself. However, I may end up using LLMs to help find resources or explain concepts because search engines have been enshittified anyway, and I've given up pretending otherwise. Fun times.
