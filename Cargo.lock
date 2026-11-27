@@ -33,6 +33,7 @@ dependencies = [
  "bootloader",
  "lazy_static",
  "spin 0.12.3",
+ "uart_16550",
  "volatile 0.2.7",
  "x86_64",
 ]
@@ -80,6 +81,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0134f9043ed38b087ac4f7d4af44c79e2c9e5094421fe3164f435ce585953b10"
 dependencies = [
  "lock_api",
+]
+
+[[package]]
+name = "uart_16550"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "22ee77075ecbc5e1c9b1236d03ff013dd77c7bb06da181c5c44f1f39b6cf3ff2"
+dependencies = [
+ "bitflags",
 ]
 
 [[package]]
