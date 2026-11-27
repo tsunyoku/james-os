@@ -25,6 +25,7 @@ pub enum Colour {
 pub struct ColourCode(u8);
 
 impl ColourCode {
+    #[must_use]
     pub const fn new(foreground: Colour, background: Colour) -> ColourCode {
         ColourCode((background as u8) << 4 | (foreground as u8))
     }

@@ -26,6 +26,6 @@ pub fn _print(args: fmt::Arguments) {
     use fmt::Write;
 
     x86_64::instructions::interrupts::without_interrupts(|| {
-        SERIAL1.lock().write_fmt(args).unwrap()
+        SERIAL1.lock().write_fmt(args).unwrap();
     });
 }

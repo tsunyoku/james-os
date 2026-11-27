@@ -13,10 +13,7 @@ pub(crate) extern "x86-interrupt" fn double_fault_handler(
     interrupt_stack_frame: InterruptStackFrame,
     _error_code: u64,
 ) -> ! {
-    panic!(
-        "Received double fault exception: {:#?}",
-        interrupt_stack_frame
-    );
+    panic!("Received double fault exception: {interrupt_stack_frame:#?}");
 }
 
 pub(crate) extern "x86-interrupt" fn timer_handler(_stack_frame: InterruptStackFrame) {
@@ -36,12 +33,12 @@ pub(crate) extern "x86-interrupt" fn keyboard_handler(_stack_frame: InterruptSta
 
     let scan_code: u8 = unsafe { ps2_data_port.read() };
 
-    if let Ok(Some(key_event)) = keyboard.add_byte(scan_code) {
-        if let Some(key) = keyboard.process_keyevent(key_event) {
-            match key {
-                DecodedKey::Unicode(char) => print!("{}", char),
-                DecodedKey::RawKey(key) => print!("{:?}", key),
-            }
+    if let Ok(Some(key_event)) = keyboard.add_byte(scan_code)
+        && let Some(key) = keyboard.process_keyevent(key_event)
+    {
+        match key {
+            DecodedKey::Unicode(char) => print!("{}", char),
+            DecodedKey::RawKey(key) => print!("{:?}", key),
         }
     }
 

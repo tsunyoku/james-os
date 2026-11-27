@@ -12,7 +12,7 @@ lazy_static! {
         unsafe {
             idt.double_fault
                 .set_handler_fn(handlers::double_fault_handler)
-                .set_stack_index(gdt::DOUBLE_FAULT_IST_INDEX as u16);
+                .set_stack_index(gdt::DOUBLE_FAULT_IST_INDEX);
         }
 
         idt[InterruptIndex::Timer.as_u8()].set_handler_fn(handlers::timer_handler);
