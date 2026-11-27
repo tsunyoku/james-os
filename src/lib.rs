@@ -12,6 +12,7 @@ pub mod qemu;
 pub mod serial;
 pub mod vga;
 
+use crate::kernel::hlt_loop;
 use crate::qemu::{QemuExitCode, exit_qemu};
 use core::panic::PanicInfo;
 
@@ -29,12 +30,6 @@ pub extern "C" fn _start() -> ! {
     test_main();
 
     hlt_loop();
-}
-
-pub fn hlt_loop() -> ! {
-    loop {
-        x86_64::instructions::hlt();
-    }
 }
 
 pub fn test_panic_handler(info: &PanicInfo) -> ! {

@@ -5,7 +5,8 @@
 #![reexport_test_harness_main = "test_main"]
 
 use core::panic::PanicInfo;
-use james_os::{hlt_loop, println};
+use james_os::kernel::hlt_loop;
+use james_os::println;
 
 #[panic_handler]
 fn panic(info: &PanicInfo) -> ! {

@@ -4,7 +4,8 @@
 #![test_runner(james_os::test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
-use james_os::{hlt_loop, kernel, println};
+use james_os::kernel::hlt_loop;
+use james_os::{kernel, println};
 
 #[cfg(not(test))]
 #[panic_handler]

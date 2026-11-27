@@ -3,8 +3,9 @@
 #![no_main]
 
 use core::panic::PanicInfo;
+use james_os::kernel::hlt_loop;
 use james_os::qemu::{QemuExitCode, exit_qemu};
-use james_os::{hlt_loop, serial_print, serial_println};
+use james_os::{serial_print, serial_println};
 use lazy_static::lazy_static;
 use volatile::Volatile;
 use x86_64::structures::idt::{InterruptDescriptorTable, InterruptStackFrame};
