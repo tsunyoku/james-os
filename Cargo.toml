@@ -26,3 +26,7 @@ panic = "abort"
 name = "james-os"
 test = true
 bench = false
+
+[[test]]
+name = "stack_overflow"
+harness = false
