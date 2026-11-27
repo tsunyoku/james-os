@@ -5,7 +5,7 @@
 #![reexport_test_harness_main = "test_main"]
 
 use core::panic::PanicInfo;
-use james_os::println;
+use james_os::{kernel, println};
 
 #[cfg(not(test))]
 #[panic_handler]
@@ -20,6 +20,8 @@ static JAMES_TSUNYOKU: &str = "JAMES TSUNYOKU\nMORE JAMES TSUNYOKU\nYET ANOTHER 
 #[unsafe(no_mangle)]
 pub extern "C" fn _start() -> ! {
     println!("{}", JAMES_TSUNYOKU);
+
+    kernel::init();
 
     #[cfg(test)]
     test_main();
