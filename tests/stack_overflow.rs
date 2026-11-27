@@ -4,7 +4,7 @@
 
 use core::panic::PanicInfo;
 use james_os::qemu::{QemuExitCode, exit_qemu};
-use james_os::{serial_print, serial_println};
+use james_os::{hlt_loop, serial_print, serial_println};
 use lazy_static::lazy_static;
 use volatile::Volatile;
 use x86_64::structures::idt::{InterruptDescriptorTable, InterruptStackFrame};
@@ -34,7 +34,7 @@ extern "x86-interrupt" fn test_double_fault_handler(
 ) -> ! {
     serial_println!("[ok]");
     exit_qemu(QemuExitCode::Success);
-    loop {}
+    hlt_loop();
 }
 
 fn init_test_idt() {

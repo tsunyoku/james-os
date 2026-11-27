@@ -4,14 +4,14 @@
 #![test_runner(james_os::test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
-use james_os::{kernel, println};
+use james_os::{hlt_loop, kernel, println};
 
 #[cfg(not(test))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo) -> ! {
     println!("Received a panic: {}", _info);
 
-    loop {}
+    hlt_loop();
 }
 
 static JAMES_TSUNYOKU: &str = "JAMES TSUNYOKU\nMORE JAMES TSUNYOKU\nYET ANOTHER JAMES TSUNYOKU";
@@ -25,7 +25,7 @@ pub extern "C" fn _start() -> ! {
     #[cfg(test)]
     test_main();
 
-    loop {}
+    hlt_loop();
 }
 
 #[cfg(test)]
