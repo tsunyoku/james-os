@@ -20,10 +20,7 @@ pub(crate) extern "x86-interrupt" fn double_fault_handler(
 }
 
 pub(crate) extern "x86-interrupt" fn timer_handler(_stack_frame: InterruptStackFrame) {
-    unsafe {
-        PICS.lock()
-            .notify_end_of_interrupt(InterruptIndex::Timer.as_u8())
-    }
+    notify_end_of_interrupt(InterruptIndex::Timer);
 }
 
 pub(crate) extern "x86-interrupt" fn keyboard_handler(_stack_frame: InterruptStackFrame) {
@@ -48,8 +45,9 @@ pub(crate) extern "x86-interrupt" fn keyboard_handler(_stack_frame: InterruptSta
         }
     }
 
-    unsafe {
-        PICS.lock()
-            .notify_end_of_interrupt(InterruptIndex::Keyboard.as_u8())
-    }
+    notify_end_of_interrupt(InterruptIndex::Keyboard);
+}
+
+fn notify_end_of_interrupt(interrupt_index: InterruptIndex) {
+    unsafe { PICS.lock().notify_end_of_interrupt(interrupt_index.as_u8()) }
 }
