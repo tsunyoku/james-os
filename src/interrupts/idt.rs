@@ -16,6 +16,7 @@ lazy_static! {
         }
 
         idt[InterruptIndex::Timer.as_u8()].set_handler_fn(handlers::timer_handler);
+        idt[InterruptIndex::Keyboard.as_u8()].set_handler_fn(handlers::keyboard_handler);
 
         idt
     };

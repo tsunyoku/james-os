@@ -1,7 +1,9 @@
+use crate::interrupts::InterruptIndex;
 use crate::interrupts::pics::PICS;
 use crate::{print, println};
+use pc_keyboard::{DecodedKey, HandleControl, PS2Keyboard, ScancodeSet1, layouts};
+use x86_64::instructions::port::Port;
 use x86_64::structures::idt::InterruptStackFrame;
-use crate::interrupts::InterruptIndex;
 
 pub(crate) extern "x86-interrupt" fn breakpoint_handler(stack_frame: InterruptStackFrame) {
     println!("Received breakpoint exception: {:#?}", stack_frame);
@@ -18,7 +20,36 @@ pub(crate) extern "x86-interrupt" fn double_fault_handler(
 }
 
 pub(crate) extern "x86-interrupt" fn timer_handler(_stack_frame: InterruptStackFrame) {
-    print!(".");
+    unsafe {
+        PICS.lock()
+            .notify_end_of_interrupt(InterruptIndex::Timer.as_u8())
+    }
+}
 
-    unsafe { PICS.lock().notify_end_of_interrupt(InterruptIndex::Timer.as_u8()) }
+pub(crate) extern "x86-interrupt" fn keyboard_handler(_stack_frame: InterruptStackFrame) {
+    static KEYBOARD: spin::Mutex<PS2Keyboard<layouts::Us104Key, ScancodeSet1>> =
+        spin::Mutex::new(PS2Keyboard::new(
+            ScancodeSet1::new(),
+            layouts::Us104Key,
+            HandleControl::Ignore,
+        ));
+
+    let mut keyboard = KEYBOARD.lock();
+    let mut ps2_data_port = Port::new(0x60);
+
+    let scan_code: u8 = unsafe { ps2_data_port.read() };
+
+    if let Ok(Some(key_event)) = keyboard.add_byte(scan_code) {
+        if let Some(key) = keyboard.process_keyevent(key_event) {
+            match key {
+                DecodedKey::Unicode(char) => print!("{}", char),
+                DecodedKey::RawKey(key) => print!("{:?}", key),
+            }
+        }
+    }
+
+    unsafe {
+        PICS.lock()
+            .notify_end_of_interrupt(InterruptIndex::Keyboard.as_u8())
+    }
 }

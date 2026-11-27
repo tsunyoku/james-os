@@ -11,6 +11,7 @@ spin = "0.12.3"
 x86_64 = "0.15.5"
 uart_16550 = "0.9.0"
 pic8259 = "0.11.0"
+pc-keyboard = "0.9.0"
 
 [package.metadata.bootimage]
 test-args = ["-device", "isa-debug-exit,iobase=0xf4,iosize=0x04", "-serial", "stdio", "-display", "none"]
