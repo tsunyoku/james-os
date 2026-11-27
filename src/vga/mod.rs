@@ -22,6 +22,7 @@ mod tests {
     use crate::println;
     use crate::vga::WRITER;
     use crate::vga::buffer::BUFFER_HEIGHT;
+    use core::fmt::Write;
 
     #[test_case]
     fn test_simple_println() {
@@ -38,11 +39,16 @@ mod tests {
     #[test_case]
     fn test_println_to_vga() {
         let text = "test_println_to_vga input";
-        println!("{}", text);
 
-        for (i, char) in text.chars().enumerate() {
-            let screen_char = WRITER.lock().buffer.chars[BUFFER_HEIGHT - 2][i].read();
-            assert_eq!(char::from(screen_char.ascii_character), char);
-        }
+        x86_64::instructions::interrupts::without_interrupts(|| {
+            let mut writer = WRITER.lock();
+
+            writeln!(writer, "\n{}", text).unwrap();
+
+            for (i, char) in text.chars().enumerate() {
+                let screen_char = writer.buffer.chars[BUFFER_HEIGHT - 2][i].read();
+                assert_eq!(char::from(screen_char.ascii_character), char);
+            }
+        });
     }
 }
