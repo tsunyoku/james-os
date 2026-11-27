@@ -4,9 +4,9 @@
 #![test_runner(crate::tests::test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
-mod vga;
 mod qemu;
 mod serial;
+mod vga;
 
 use core::panic::PanicInfo;
 
@@ -32,9 +32,9 @@ pub extern "C" fn _start() -> ! {
 
 #[cfg(test)]
 mod tests {
-    use core::panic::PanicInfo;
-    use crate::qemu::{exit_qemu, QemuExitCode};
+    use crate::qemu::{QemuExitCode, exit_qemu};
     use crate::{serial_print, serial_println};
+    use core::panic::PanicInfo;
 
     #[cfg(test)]
     #[panic_handler]

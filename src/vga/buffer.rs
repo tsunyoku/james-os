@@ -1,5 +1,5 @@
-use volatile::Volatile;
 use crate::vga::colour::ColourCode;
+use volatile::Volatile;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(C)]

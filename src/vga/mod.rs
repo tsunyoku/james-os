@@ -1,13 +1,13 @@
-use lazy_static::lazy_static;
-use spin::Mutex;
 use crate::vga::buffer::Buffer;
 use crate::vga::colour::{Colour, ColourCode};
 use crate::vga::writer::VgaWriter;
+use lazy_static::lazy_static;
+use spin::Mutex;
 
-pub mod colour;
 pub mod buffer;
-pub mod writer;
+pub mod colour;
 pub mod macros;
+pub mod writer;
 
 lazy_static! {
     pub static ref WRITER: Mutex<VgaWriter> = Mutex::new(VgaWriter {
@@ -20,8 +20,8 @@ lazy_static! {
 #[cfg(test)]
 mod tests {
     use crate::println;
-    use crate::vga::buffer::BUFFER_HEIGHT;
     use crate::vga::WRITER;
+    use crate::vga::buffer::BUFFER_HEIGHT;
 
     #[test_case]
     fn test_simple_println() {

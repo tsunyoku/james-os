@@ -1,6 +1,6 @@
-use core::fmt;
-use crate::vga::buffer::{ScreenChar, BUFFER_HEIGHT, BUFFER_WIDTH, Buffer};
+use crate::vga::buffer::{BUFFER_HEIGHT, BUFFER_WIDTH, Buffer, ScreenChar};
 use crate::vga::colour::ColourCode;
+use core::fmt;
 
 pub struct VgaWriter {
     pub column_position: usize,
