@@ -5,14 +5,14 @@
 #![test_runner(crate::test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
+pub mod interrupts;
+pub mod kernel;
 pub mod qemu;
 pub mod serial;
 pub mod vga;
-pub mod interrupts;
-pub mod kernel;
 
+use crate::qemu::{QemuExitCode, exit_qemu};
 use core::panic::PanicInfo;
-use crate::qemu::{exit_qemu, QemuExitCode};
 
 #[cfg(test)]
 #[panic_handler]
