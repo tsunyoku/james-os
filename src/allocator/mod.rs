@@ -1,4 +1,6 @@
-use linked_list_allocator::LockedHeap;
+pub mod linked_list;
+
+use crate::allocator::linked_list::LockedLinkedListAllocator;
 use x86_64::VirtAddr;
 use x86_64::structures::paging::mapper::MapToError;
 use x86_64::structures::paging::{FrameAllocator, Mapper, Page, PageTableFlags, Size4KiB};
@@ -7,7 +9,7 @@ pub const HEAP_START: usize = 0x_7270_7270_0000;
 pub const HEAP_SIZE: usize = 100 * 1024;
 
 #[global_allocator]
-static ALLOCATOR: LockedHeap = LockedHeap::empty();
+static ALLOCATOR: LockedLinkedListAllocator = LockedLinkedListAllocator::empty();
 
 /// # Errors
 /// Returns an error if frame allocation or page table mapping fails.
@@ -35,7 +37,21 @@ pub fn init_heap(
         unsafe { mapper.map_to(page, frame, flags, frame_allocator)?.flush() };
     }
 
-    unsafe { ALLOCATOR.lock().init(HEAP_START as *mut u8, HEAP_SIZE) };
+    unsafe { ALLOCATOR.lock().init(HEAP_START, HEAP_SIZE) };
 
     Ok(())
+}
+
+// Alternative, more performant implementation could be `(address + alignment - 1) & !(alignment - 1)` as alignment is guaranteed to be a power of two.
+// If I really wanted to prioritise performance then this should be aligning downwards anyway.
+// For now, I've chosen this implementation for readability.
+#[must_use]
+pub fn align_address_upwards(address: usize, alignment: usize) -> usize {
+    let remainder = address % alignment;
+
+    if remainder == 0 {
+        address
+    } else {
+        address - remainder + alignment
+    }
 }
