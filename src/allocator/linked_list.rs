@@ -19,7 +19,7 @@ pub struct LinkedListAllocator {
 /// Flawed, as nothing merges adjacent freed blocks back together, eventually leading to memory starvation.
 impl LinkedListAllocator {
     #[must_use]
-    const fn new() -> Self {
+    pub(crate) const fn new() -> Self {
         Self {
             head: ListNode::new(0),
         }
@@ -29,6 +29,36 @@ impl LinkedListAllocator {
     /// This function is unsafe as it can only assume the provided heap is valid, unused memory.
     pub unsafe fn init(&mut self, heap_start: usize, heap_size: usize) {
         unsafe { self.add_free_region(heap_start, heap_size) }
+    }
+
+    /// # Safety
+    /// This function is unsafe as it can only assume that the layout is non-zero.
+    pub(crate) unsafe fn alloc(&mut self, layout: Layout) -> *mut u8 {
+        let (size, alignment) = Self::size_align(layout);
+
+        let Some((region, alloc_start)) = self.find_region(size, alignment) else {
+            return ptr::null_mut();
+        };
+
+        let alloc_end = alloc_start.checked_add(size).expect("overflow");
+
+        let excess_size = region.end_addr() - alloc_end;
+
+        if excess_size > 0 {
+            unsafe {
+                self.add_free_region(alloc_end, excess_size);
+            }
+        }
+
+        alloc_start as *mut u8
+    }
+
+    /// # Safety
+    /// This function is unsafe as it can only assume that this allocator is responsible for `ptr`, and that `layout` matches its allocation.
+    pub(crate) unsafe fn dealloc(&mut self, ptr: *mut u8, layout: Layout) {
+        let (size, _alignment) = LinkedListAllocator::size_align(layout);
+
+        unsafe { self.add_free_region(ptr as usize, size) }
     }
 
     unsafe fn add_free_region(&mut self, address: usize, size: usize) {
@@ -105,30 +135,13 @@ impl LinkedListAllocator {
 
 unsafe impl GlobalAlloc for Locked<LinkedListAllocator> {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        let (size, alignment) = LinkedListAllocator::size_align(layout);
         let mut allocator = self.lock();
-
-        let Some((region, alloc_start)) = allocator.find_region(size, alignment) else {
-            return ptr::null_mut();
-        };
-
-        let alloc_end = alloc_start.checked_add(size).expect("overflow");
-
-        let excess_size = region.end_addr() - alloc_end;
-
-        if excess_size > 0 {
-            unsafe {
-                allocator.add_free_region(alloc_end, excess_size);
-            }
-        }
-
-        alloc_start as *mut u8
+        unsafe { allocator.alloc(layout) }
     }
 
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        let (size, _alignment) = LinkedListAllocator::size_align(layout);
-
-        unsafe { self.lock().add_free_region(ptr as usize, size) }
+        let mut allocator = self.lock();
+        unsafe { allocator.dealloc(ptr, layout) }
     }
 }
 

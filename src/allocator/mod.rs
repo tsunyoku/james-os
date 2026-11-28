@@ -1,6 +1,7 @@
+pub mod fixed_size;
 pub mod linked_list;
 
-use crate::allocator::linked_list::LockedLinkedListAllocator;
+use crate::allocator::fixed_size::LockedFixedSizeBlockAllocator;
 use x86_64::VirtAddr;
 use x86_64::structures::paging::mapper::MapToError;
 use x86_64::structures::paging::{FrameAllocator, Mapper, Page, PageTableFlags, Size4KiB};
@@ -9,7 +10,7 @@ pub const HEAP_START: usize = 0x_7270_7270_0000;
 pub const HEAP_SIZE: usize = 100 * 1024;
 
 #[global_allocator]
-static ALLOCATOR: LockedLinkedListAllocator = LockedLinkedListAllocator::empty();
+static ALLOCATOR: LockedFixedSizeBlockAllocator = LockedFixedSizeBlockAllocator::empty();
 
 /// # Errors
 /// Returns an error if frame allocation or page table mapping fails.
