@@ -5,6 +5,9 @@
 #![test_runner(crate::test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
+extern crate alloc;
+
+pub mod allocator;
 pub mod gdt;
 pub mod interrupts;
 pub mod kernel;
@@ -31,8 +34,8 @@ fn panic(info: &PanicInfo) -> ! {
 entry_point!(test_kernel_main);
 
 #[cfg(test)]
-fn test_kernel_main(_boot_info: &'static BootInfo) -> ! {
-    kernel::init();
+fn test_kernel_main(boot_info: &'static BootInfo) -> ! {
+    kernel::init(boot_info);
 
     test_main();
 

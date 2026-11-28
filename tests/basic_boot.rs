@@ -4,6 +4,7 @@
 #![test_runner(james_os::test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
+use bootloader::{BootInfo, entry_point};
 use core::panic::PanicInfo;
 use james_os::kernel::hlt_loop;
 use james_os::println;
@@ -13,8 +14,9 @@ fn panic(info: &PanicInfo) -> ! {
     james_os::test_panic_handler(info);
 }
 
-#[unsafe(no_mangle)]
-pub extern "C" fn _start() -> ! {
+entry_point!(test_kernel_main);
+
+fn test_kernel_main(_boot_info: &'static BootInfo) -> ! {
     test_main();
 
     hlt_loop();

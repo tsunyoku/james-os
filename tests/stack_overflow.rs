@@ -2,6 +2,7 @@
 #![no_std]
 #![no_main]
 
+use bootloader::{BootInfo, entry_point};
 use core::panic::PanicInfo;
 use james_os::kernel::hlt_loop;
 use james_os::qemu::{QemuExitCode, exit_qemu};
@@ -42,8 +43,9 @@ fn init_test_idt() {
     TEST_IDT.load();
 }
 
-#[unsafe(no_mangle)]
-pub extern "C" fn _start() -> ! {
+entry_point!(test_kernel_main);
+
+fn test_kernel_main(_boot_info: &'static BootInfo) -> ! {
     serial_print!("stack_overflow::_start...\t");
 
     james_os::gdt::init();

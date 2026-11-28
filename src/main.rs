@@ -4,11 +4,12 @@
 #![test_runner(james_os::test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
+extern crate alloc;
+
 use bootloader as _;
 use bootloader::{BootInfo, entry_point};
 use james_os::kernel::hlt_loop;
-use james_os::{kernel, memory, println};
-use x86_64::VirtAddr;
+use james_os::{kernel, println};
 
 #[cfg(not(test))]
 #[panic_handler]
@@ -25,12 +26,7 @@ entry_point!(kernel_main);
 fn kernel_main(boot_info: &'static BootInfo) -> ! {
     println!("{}", JAMES_TSUNYOKU);
 
-    kernel::init();
-
-    let physical_memory_offset = VirtAddr::new(boot_info.physical_memory_offset);
-    let mut _mapper = unsafe { memory::init(physical_memory_offset) };
-    let mut _frame_allocator =
-        unsafe { memory::BootInfoFrameAllocator::new(&boot_info.memory_map) };
+    kernel::init(boot_info);
 
     #[cfg(test)]
     test_main();
