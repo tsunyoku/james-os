@@ -8,12 +8,17 @@
 pub mod gdt;
 pub mod interrupts;
 pub mod kernel;
+pub mod memory;
 pub mod qemu;
 pub mod serial;
 pub mod vga;
 
 use crate::kernel::hlt_loop;
 use crate::qemu::{QemuExitCode, exit_qemu};
+
+#[cfg(test)]
+use bootloader::{BootInfo, entry_point};
+
 use core::panic::PanicInfo;
 
 #[cfg(test)]
@@ -23,8 +28,10 @@ fn panic(info: &PanicInfo) -> ! {
 }
 
 #[cfg(test)]
-#[unsafe(no_mangle)]
-pub extern "C" fn _start() -> ! {
+entry_point!(test_kernel_main);
+
+#[cfg(test)]
+fn test_kernel_main(_boot_info: &'static BootInfo) -> ! {
     kernel::init();
 
     test_main();

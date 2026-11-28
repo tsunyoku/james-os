@@ -5,8 +5,10 @@
 #![reexport_test_harness_main = "test_main"]
 
 use bootloader as _;
+use bootloader::{BootInfo, entry_point};
 use james_os::kernel::hlt_loop;
-use james_os::{kernel, println};
+use james_os::{kernel, memory, println};
+use x86_64::VirtAddr;
 
 #[cfg(not(test))]
 #[panic_handler]
@@ -18,11 +20,17 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
 
 static JAMES_TSUNYOKU: &str = "JAMES TSUNYOKU\nMORE JAMES TSUNYOKU\nYET ANOTHER JAMES TSUNYOKU";
 
-#[unsafe(no_mangle)]
-pub extern "C" fn _start() -> ! {
+entry_point!(kernel_main);
+
+fn kernel_main(boot_info: &'static BootInfo) -> ! {
     println!("{}", JAMES_TSUNYOKU);
 
     kernel::init();
+
+    let physical_memory_offset = VirtAddr::new(boot_info.physical_memory_offset);
+    let mut _mapper = unsafe { memory::init(physical_memory_offset) };
+    let mut _frame_allocator =
+        unsafe { memory::BootInfoFrameAllocator::new(&boot_info.memory_map) };
 
     #[cfg(test)]
     test_main();
