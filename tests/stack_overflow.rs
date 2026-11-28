@@ -23,7 +23,7 @@ lazy_static! {
         unsafe {
             idt.double_fault
                 .set_handler_fn(test_double_fault_handler)
-                .set_stack_index(james_os::gdt::DOUBLE_FAULT_IST_INDEX as u16);
+                .set_stack_index(james_os::gdt::DOUBLE_FAULT_IST_INDEX);
         }
 
         idt
