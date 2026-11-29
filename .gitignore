@@ -1,4 +1,6 @@
-/target
 /.idea
+/limine
+/edk2-ovmf-bins
+/iso_root
 .DS_Store
-runner/out_dir
+*.iso

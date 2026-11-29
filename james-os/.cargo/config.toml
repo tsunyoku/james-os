@@ -7,3 +7,8 @@ build-std = ["core", "compiler_builtins", "alloc"]
 
 # https://github.com/rust-lang/cargo/issues/7359
 panic-abort-tests = true
+
+bindeps = true
+
+[target.x86_64-unknown-none]
+rustflags = ["-C", "relocation-model=static", "-C", "link-arg=-no-pie"]
