@@ -1,14 +1,15 @@
 #![feature(abi_x86_interrupt)]
 #![no_std]
 #![no_main]
+#![allow(clippy::missing_panics_doc)]
 
-use bootloader::{BootInfo, entry_point};
+use core::hint::black_box;
 use core::panic::PanicInfo;
 use james_os::kernel::hlt_loop;
+use james_os::limine::BASE_REVISION;
 use james_os::qemu::{QemuExitCode, exit_qemu};
 use james_os::{serial_print, serial_println};
 use spin::LazyLock;
-use volatile::Volatile;
 use x86_64::structures::idt::{InterruptDescriptorTable, InterruptStackFrame};
 
 #[panic_handler]
@@ -41,9 +42,9 @@ fn init_test_idt() {
     TEST_IDT.load();
 }
 
-entry_point!(test_kernel_main);
+pub extern "C" fn kernel_main() -> ! {
+    assert!(BASE_REVISION.is_supported());
 
-fn test_kernel_main(_boot_info: &'static BootInfo) -> ! {
     serial_print!("stack_overflow::_start...\t");
 
     james_os::gdt::init();
@@ -56,8 +57,5 @@ fn test_kernel_main(_boot_info: &'static BootInfo) -> ! {
 
 #[allow(unconditional_recursion)]
 fn stack_overflow() {
-    stack_overflow();
-
-    // required to prevent tail-call optimisation
-    Volatile::new(0).read();
+    black_box(stack_overflow());
 }

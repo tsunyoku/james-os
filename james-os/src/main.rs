@@ -6,11 +6,12 @@
 
 extern crate alloc;
 
-use bootloader as _;
-use bootloader::{BootInfo, entry_point};
+use james_os::kernel::BootInfo;
+use james_os::limine::{BASE_REVISION, FRAMEBUFFER_REQUEST, HHDM_REQUEST, MEMORY_MAP_REQUEST};
 use james_os::tasks::Task;
 use james_os::tasks::executor::Executor;
 use james_os::{kernel, println, tasks};
+use x86_64::VirtAddr;
 
 #[cfg(not(test))]
 #[panic_handler]
@@ -22,12 +23,34 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
 
 static JAMES_TSUNYOKU: &str = "JAMES TSUNYOKU\nMORE JAMES TSUNYOKU\nYET ANOTHER JAMES TSUNYOKU";
 
-entry_point!(kernel_main);
+/// # Panics
+/// May panic if it fails to get the required information from limine
+#[unsafe(no_mangle)]
+pub extern "C" fn kernel_main() -> ! {
+    assert!(BASE_REVISION.is_supported());
 
-fn kernel_main(boot_info: &'static BootInfo) -> ! {
+    let memory_map = MEMORY_MAP_REQUEST
+        .response()
+        .expect("failed to get memory map from limine");
+
+    let physical_memory_offset = VirtAddr::new(
+        HHDM_REQUEST
+            .response()
+            .expect("failed to get higher half from limine")
+            .offset,
+    );
+
+    let frame_buffer = FRAMEBUFFER_REQUEST
+        .response()
+        .expect("failed to get frame buffer from limine");
+
+    kernel::init(&BootInfo {
+        memory_map,
+        physical_memory_offset,
+        frame_buffer,
+    });
+
     println!("{}", JAMES_TSUNYOKU);
-
-    kernel::init(boot_info);
 
     #[cfg(test)]
     test_main();

@@ -1,9 +1,9 @@
-use crate::vga::WRITER;
+use crate::graphics::WRITER;
 use core::fmt;
 
 #[macro_export]
 macro_rules! print {
-    ($($arg:tt)*) => ($crate::vga::macros::_print(format_args!($($arg)*)));
+    ($($arg:tt)*) => ($crate::graphics::macros::_print(format_args!($($arg)*)));
 }
 
 #[macro_export]
@@ -16,5 +16,7 @@ macro_rules! println {
 pub fn _print(args: fmt::Arguments) {
     use fmt::Write;
 
-    x86_64::instructions::interrupts::without_interrupts(|| WRITER.lock().write_fmt(args).unwrap());
+    x86_64::instructions::interrupts::without_interrupts(|| {
+        WRITER.get().unwrap().lock().write_fmt(args).unwrap();
+    });
 }

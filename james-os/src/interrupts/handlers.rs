@@ -17,6 +17,7 @@ pub(crate) extern "x86-interrupt" fn double_fault_handler(
 }
 
 pub(crate) extern "x86-interrupt" fn timer_handler(_stack_frame: InterruptStackFrame) {
+    println!(".");
     notify_end_of_interrupt(InterruptIndex::Timer);
 }
 

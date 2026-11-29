@@ -1,8 +1,7 @@
 [workspace]
 resolver = "3"
-members = [
-    "james-os"
-]
+members = ["james-os", "runner"]
+default-members = ["runner"]
 
 [profile.dev]
 panic = "abort"

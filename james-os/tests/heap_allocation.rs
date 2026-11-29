@@ -9,20 +9,41 @@ extern crate alloc;
 
 use alloc::boxed::Box;
 use alloc::vec::Vec;
-use bootloader::{BootInfo, entry_point};
 use core::panic::PanicInfo;
 use james_os::allocator::HEAP_SIZE;
-use james_os::kernel::hlt_loop;
+use james_os::kernel;
+use james_os::kernel::{BootInfo, hlt_loop};
+use james_os::limine::{BASE_REVISION, FRAMEBUFFER_REQUEST, HHDM_REQUEST, MEMORY_MAP_REQUEST};
+use x86_64::VirtAddr;
 
 #[panic_handler]
 fn panic(info: &PanicInfo) -> ! {
     james_os::test_panic_handler(info);
 }
 
-entry_point!(test_kernel_main);
+pub extern "C" fn kernel_main() -> ! {
+    assert!(BASE_REVISION.is_supported());
 
-fn test_kernel_main(boot_info: &'static BootInfo) -> ! {
-    james_os::kernel::init(boot_info);
+    let memory_map = MEMORY_MAP_REQUEST
+        .response()
+        .expect("failed to get memory map from limine");
+
+    let physical_memory_offset = VirtAddr::new(
+        HHDM_REQUEST
+            .response()
+            .expect("failed to get higher half from limine")
+            .offset,
+    );
+
+    let frame_buffer = FRAMEBUFFER_REQUEST
+        .response()
+        .expect("failed to get frame buffer from limine");
+
+    kernel::init(&BootInfo {
+        memory_map,
+        physical_memory_offset,
+        frame_buffer,
+    });
 
     test_main();
 
