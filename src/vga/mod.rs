@@ -1,21 +1,20 @@
 use crate::vga::buffer::Buffer;
 use crate::vga::colour::{Colour, ColourCode};
 use crate::vga::writer::VgaWriter;
-use lazy_static::lazy_static;
-use spin::Mutex;
+use spin::{LazyLock, Mutex};
 
 pub mod buffer;
 pub mod colour;
 pub mod macros;
 pub mod writer;
 
-lazy_static! {
-    pub static ref WRITER: Mutex<VgaWriter> = Mutex::new(VgaWriter {
+pub static WRITER: LazyLock<Mutex<VgaWriter>> = LazyLock::new(|| {
+    Mutex::new(VgaWriter {
         column_position: 0,
         colour_code: ColourCode::new(Colour::Cyan, Colour::Black),
         buffer: unsafe { &mut *(0xb8000 as *mut Buffer) },
-    });
-}
+    })
+});
 
 #[cfg(test)]
 mod tests {

@@ -1,14 +1,13 @@
 use core::fmt;
-use lazy_static::lazy_static;
-use spin::Mutex;
+use spin::{LazyLock, Mutex};
 use uart_16550::backend::PioBackend;
 use uart_16550::{Config, Uart16550Tty};
 
-lazy_static! {
-    pub static ref SERIAL1: Mutex<Uart16550Tty<PioBackend>> = Mutex::new(unsafe {
+pub static SERIAL1: LazyLock<Mutex<Uart16550Tty<PioBackend>>> = LazyLock::new(|| {
+    Mutex::new(unsafe {
         Uart16550Tty::new_port(0x3F8, Config::default()).expect("failed to initialize UART")
-    });
-}
+    })
+});
 
 #[macro_export]
 macro_rules! serial_print {

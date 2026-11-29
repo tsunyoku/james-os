@@ -7,7 +7,7 @@ use core::panic::PanicInfo;
 use james_os::kernel::hlt_loop;
 use james_os::qemu::{QemuExitCode, exit_qemu};
 use james_os::{serial_print, serial_println};
-use lazy_static::lazy_static;
+use spin::LazyLock;
 use volatile::Volatile;
 use x86_64::structures::idt::{InterruptDescriptorTable, InterruptStackFrame};
 
@@ -16,19 +16,17 @@ fn panic(info: &PanicInfo) -> ! {
     james_os::test_panic_handler(info);
 }
 
-lazy_static! {
-    static ref TEST_IDT: InterruptDescriptorTable = {
-        let mut idt = InterruptDescriptorTable::new();
+static TEST_IDT: LazyLock<InterruptDescriptorTable> = LazyLock::new(|| {
+    let mut idt = InterruptDescriptorTable::new();
 
-        unsafe {
-            idt.double_fault
-                .set_handler_fn(test_double_fault_handler)
-                .set_stack_index(james_os::gdt::DOUBLE_FAULT_IST_INDEX);
-        }
+    unsafe {
+        idt.double_fault
+            .set_handler_fn(test_double_fault_handler)
+            .set_stack_index(james_os::gdt::DOUBLE_FAULT_IST_INDEX);
+    }
 
-        idt
-    };
-}
+    idt
+});
 
 extern "x86-interrupt" fn test_double_fault_handler(
     _stack_frame: InterruptStackFrame,

@@ -1,4 +1,4 @@
-use lazy_static::lazy_static;
+use spin::LazyLock;
 use x86_64::VirtAddr;
 use x86_64::instructions::segmentation::{CS, Segment};
 use x86_64::instructions::tables::load_tss;
@@ -12,39 +12,35 @@ struct SegmentSelectors {
     tss_selector: SegmentSelector,
 }
 
-lazy_static! {
-    static ref TSS: TaskStateSegment = {
-        let mut tss = TaskStateSegment::new();
+static TSS: LazyLock<TaskStateSegment> = LazyLock::new(|| {
+    let mut tss = TaskStateSegment::new();
 
-        tss.interrupt_stack_table[DOUBLE_FAULT_IST_INDEX as usize] = {
-            const STACK_SIZE: usize = 4096 * 5;
-            static mut STACK: [u8; STACK_SIZE] = [0u8; STACK_SIZE];
+    tss.interrupt_stack_table[DOUBLE_FAULT_IST_INDEX as usize] = {
+        const STACK_SIZE: usize = 4096 * 5;
+        static mut STACK: [u8; STACK_SIZE] = [0u8; STACK_SIZE];
 
-            let stack_start = VirtAddr::from_ptr(&raw const STACK);
+        let stack_start = VirtAddr::from_ptr(&raw const STACK);
 
-            stack_start + STACK_SIZE as u64
-        };
-
-        tss
+        stack_start + STACK_SIZE as u64
     };
-}
 
-lazy_static! {
-    static ref GDT: (GlobalDescriptorTable, SegmentSelectors) = {
-        let mut gdt = GlobalDescriptorTable::new();
+    tss
+});
 
-        let code_selector = gdt.append(Descriptor::kernel_code_segment());
-        let tss_selector = gdt.append(Descriptor::tss_segment(&TSS));
+static GDT: LazyLock<(GlobalDescriptorTable, SegmentSelectors)> = LazyLock::new(|| {
+    let mut gdt = GlobalDescriptorTable::new();
 
-        (
-            gdt,
-            SegmentSelectors {
-                code_selector,
-                tss_selector,
-            },
-        )
-    };
-}
+    let code_selector = gdt.append(Descriptor::kernel_code_segment());
+    let tss_selector = gdt.append(Descriptor::tss_segment(&TSS));
+
+    (
+        gdt,
+        SegmentSelectors {
+            code_selector,
+            tss_selector,
+        },
+    )
+});
 
 pub fn init() {
     GDT.0.load();
