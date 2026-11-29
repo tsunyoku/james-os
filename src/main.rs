@@ -9,7 +9,9 @@ extern crate alloc;
 use bootloader as _;
 use bootloader::{BootInfo, entry_point};
 use james_os::kernel::hlt_loop;
-use james_os::{kernel, println};
+use james_os::tasks::Task;
+use james_os::tasks::executor::Executor;
+use james_os::{kernel, println, tasks};
 
 #[cfg(not(test))]
 #[panic_handler]
@@ -31,7 +33,9 @@ fn kernel_main(boot_info: &'static BootInfo) -> ! {
     #[cfg(test)]
     test_main();
 
-    hlt_loop();
+    let mut executor = Executor::new();
+    executor.spawn(Task::new(tasks::keyboard::handle_key_presses()));
+    executor.run();
 }
 
 #[cfg(test)]

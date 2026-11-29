@@ -14,6 +14,7 @@ pub mod kernel;
 pub mod memory;
 pub mod qemu;
 pub mod serial;
+pub mod tasks;
 pub mod utils;
 pub mod vga;
 
