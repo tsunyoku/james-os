@@ -6,6 +6,7 @@ use core::ptr;
 pub type LockedLinkedListAllocator = Locked<LinkedListAllocator>;
 
 impl LockedLinkedListAllocator {
+    #[allow(dead_code)]
     pub(crate) const fn empty() -> Self {
         Locked::new(LinkedListAllocator::new())
     }
@@ -142,12 +143,6 @@ unsafe impl GlobalAlloc for Locked<LinkedListAllocator> {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         let mut allocator = self.lock();
         unsafe { allocator.dealloc(ptr, layout) }
-    }
-}
-
-impl Default for LinkedListAllocator {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

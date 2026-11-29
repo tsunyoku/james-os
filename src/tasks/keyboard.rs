@@ -14,7 +14,7 @@ static WAKER: AtomicWaker = AtomicWaker::new();
 /// This is used by the interrupt handler to process inputs asynchronously, so this method should not block or allocate.
 pub(crate) fn add_scan_code(scan_code: u8) {
     if let Ok(queue) = SCAN_CODE_QUEUE.try_get() {
-        if let Err(_) = queue.push(scan_code) {
+        if queue.push(scan_code).is_err() {
             println!("Scan code queue is full, input dropped");
         } else {
             WAKER.wake();
@@ -33,12 +33,12 @@ pub async fn handle_key_presses() {
     );
 
     while let Some(scan_code) = scan_code_stream.next().await {
-        if let Ok(Some(key_event)) = keyboard.add_byte(scan_code) {
-            if let Some(key) = keyboard.process_keyevent(key_event) {
-                match key {
-                    DecodedKey::Unicode(char) => print!("{}", char),
-                    DecodedKey::RawKey(key) => print!("{:?}", key),
-                }
+        if let Ok(Some(key_event)) = keyboard.add_byte(scan_code)
+            && let Some(key) = keyboard.process_keyevent(key_event)
+        {
+            match key {
+                DecodedKey::Unicode(char) => print!("{}", char),
+                DecodedKey::RawKey(key) => print!("{:?}", key),
             }
         }
     }
@@ -49,6 +49,8 @@ pub struct ScanCodeStream {
 }
 
 impl ScanCodeStream {
+    /// # Panics
+    /// This method can panic if called more than once, as the stream is global to the kernel.
     pub fn new() -> Self {
         SCAN_CODE_QUEUE
             .try_init_once(|| ArrayQueue::new(100))
@@ -70,7 +72,7 @@ impl Stream for ScanCodeStream {
             return Poll::Ready(Some(scan_code));
         }
 
-        WAKER.register(&cx.waker());
+        WAKER.register(cx.waker());
 
         match queue.pop() {
             Some(scan_code) => {

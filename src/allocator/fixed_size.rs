@@ -44,12 +44,11 @@ impl FixedSizeBlockAllocator {
     /// This function is unsafe as it can only assume that the layout is non-zero.
     pub(crate) unsafe fn alloc(&mut self, layout: Layout) -> *mut u8 {
         match get_list_index(&layout) {
-            Some(list_index) => match self.list_heads[list_index].take() {
-                Some(node) => {
+            Some(list_index) => {
+                if let Some(node) = self.list_heads[list_index].take() {
                     self.list_heads[list_index] = node.next.take();
-                    node as *mut ListNode as *mut u8
-                }
-                None => {
+                    core::ptr::from_mut::<ListNode>(node).cast::<u8>()
+                } else {
                     let block_size = BLOCK_SIZES[list_index];
                     let block_align = block_size;
 
@@ -57,7 +56,7 @@ impl FixedSizeBlockAllocator {
 
                     unsafe { self.fallback_allocator.alloc(layout) }
                 }
-            },
+            }
             None => unsafe { self.fallback_allocator.alloc(layout) },
         }
     }
@@ -74,7 +73,9 @@ impl FixedSizeBlockAllocator {
                 assert!(size_of::<ListNode>() <= BLOCK_SIZES[index]);
                 assert!(align_of::<ListNode>() <= BLOCK_SIZES[index]);
 
-                let new_node_ptr = ptr as *mut ListNode;
+                // we trust that alignment is safe here because the given pointer must have been allocated from a list node
+                #[allow(clippy::cast_ptr_alignment)]
+                let new_node_ptr = ptr.cast::<ListNode>();
 
                 unsafe {
                     new_node_ptr.write(new_node);

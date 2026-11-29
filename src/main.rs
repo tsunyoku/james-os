@@ -8,7 +8,6 @@ extern crate alloc;
 
 use bootloader as _;
 use bootloader::{BootInfo, entry_point};
-use james_os::kernel::hlt_loop;
 use james_os::tasks::Task;
 use james_os::tasks::executor::Executor;
 use james_os::{kernel, println, tasks};
@@ -18,7 +17,7 @@ use james_os::{kernel, println, tasks};
 fn panic(info: &core::panic::PanicInfo) -> ! {
     println!("Received a panic: {}", info);
 
-    hlt_loop();
+    kernel::hlt_loop();
 }
 
 static JAMES_TSUNYOKU: &str = "JAMES TSUNYOKU\nMORE JAMES TSUNYOKU\nYET ANOTHER JAMES TSUNYOKU";
@@ -49,6 +48,7 @@ mod tests {
     }
 
     #[test_case]
+    #[allow(clippy::eq_op)]
     fn basic_test() {
         assert_eq!(1, 1);
     }

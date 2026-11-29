@@ -35,3 +35,7 @@ bench = false
 [[test]]
 name = "stack_overflow"
 harness = false
+
+[lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+new_without_default = "allow"

@@ -43,7 +43,7 @@ mod tests {
         x86_64::instructions::interrupts::without_interrupts(|| {
             let mut writer = WRITER.lock();
 
-            writeln!(writer, "\n{}", text).unwrap();
+            writeln!(writer, "\n{text}").unwrap();
 
             for (i, char) in text.chars().enumerate() {
                 let screen_char = writer.buffer.chars[BUFFER_HEIGHT - 2][i].read();
