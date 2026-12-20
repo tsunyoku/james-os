@@ -1,7 +1,7 @@
+use crate::boot::memory::{MemoryRegion, MemoryType};
 use x86_64::registers::control::Cr3;
 use x86_64::structures::paging::{FrameAllocator, OffsetPageTable, PageTable, PhysFrame, Size4KiB};
 use x86_64::{PhysAddr, VirtAddr};
-use crate::boot::memory::{MemoryRegion, MemoryType};
 
 /// # Safety
 /// This function is unsafe as it can only assume that the entire physical memory is mapped at `physical_memory_offset`.

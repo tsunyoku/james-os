@@ -11,9 +11,9 @@ use alloc::boxed::Box;
 use alloc::vec::Vec;
 use core::panic::PanicInfo;
 use james_os::allocator::HEAP_SIZE;
+use james_os::boot::limine::collect_limine_boot_info;
 use james_os::kernel;
 use james_os::kernel::hlt_loop;
-use james_os::boot::limine::collect_limine_boot_info;
 
 #[panic_handler]
 fn panic(info: &PanicInfo) -> ! {

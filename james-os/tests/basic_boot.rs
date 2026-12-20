@@ -6,9 +6,9 @@
 #![allow(clippy::missing_panics_doc)]
 
 use core::panic::PanicInfo;
+use james_os::boot::limine::collect_limine_boot_info;
 use james_os::kernel::hlt_loop;
 use james_os::{kernel, println};
-use james_os::boot::limine::collect_limine_boot_info;
 
 #[panic_handler]
 fn panic(info: &PanicInfo) -> ! {

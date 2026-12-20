@@ -8,6 +8,7 @@
 extern crate alloc;
 
 pub mod allocator;
+pub mod boot;
 pub mod gdt;
 pub mod interrupts;
 pub mod kernel;
@@ -17,7 +18,6 @@ pub mod serial;
 pub mod tasks;
 pub mod utils;
 pub mod vga;
-pub mod boot;
 
 use crate::kernel::hlt_loop;
 use crate::qemu::{QemuExitCode, exit_qemu};

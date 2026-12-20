@@ -1,9 +1,9 @@
+use crate::boot::BootInfo;
+use crate::boot::frame_buffer::FrameBuffer;
+use crate::boot::memory::{MAX_MEMORY_REGIONS, MemoryRegion, MemoryType};
 use limine::request::{FramebufferRequest, HhdmRequest, MemmapRequest};
 use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
 use x86_64::VirtAddr;
-use crate::boot::BootInfo;
-use crate::boot::frame_buffer::FrameBuffer;
-use crate::boot::memory::{MemoryRegion, MemoryType, MAX_MEMORY_REGIONS};
 
 #[used]
 #[unsafe(link_section = ".requests_start_marker")]
@@ -49,16 +49,17 @@ pub fn collect_limine_boot_info() -> BootInfo {
         .response()
         .and_then(|r| r.framebuffers().first())
         .map(|f| FrameBuffer {
-           address: VirtAddr::new(f.address().addr() as u64),
-           width: f.width,
-           height: f.height,
-           pitch: f.pitch,
-           red_shift: f.red_mask_shift,
-           green_shift: f.green_mask_shift,
-           blue_shift: f.blue_mask_shift,
+            address: VirtAddr::new(f.address().addr() as u64),
+            width: f.width,
+            height: f.height,
+            pitch: f.pitch,
+            red_shift: f.red_mask_shift,
+            green_shift: f.green_mask_shift,
+            blue_shift: f.blue_mask_shift,
         });
 
-    let mut memory_regions: [MemoryRegion; MAX_MEMORY_REGIONS] = [MemoryRegion::default(); MAX_MEMORY_REGIONS];
+    let mut memory_regions: [MemoryRegion; MAX_MEMORY_REGIONS] =
+        [MemoryRegion::default(); MAX_MEMORY_REGIONS];
     let mut memory_map_position = 0;
 
     for entry in memory_map.entries() {
@@ -68,7 +69,7 @@ pub fn collect_limine_boot_info() -> BootInfo {
             memory_type: match entry.type_ {
                 limine::memmap::MEMMAP_USABLE => MemoryType::Usable,
                 _ => MemoryType::Reserved,
-            }
+            },
         };
 
         memory_regions[memory_map_position] = memory_region;

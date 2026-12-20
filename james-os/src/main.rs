@@ -6,7 +6,7 @@
 
 extern crate alloc;
 
-use james_os::boot::limine::{collect_limine_boot_info};
+use james_os::boot::limine::collect_limine_boot_info;
 use james_os::tasks::Task;
 use james_os::tasks::executor::Executor;
 use james_os::{kernel, println, tasks};

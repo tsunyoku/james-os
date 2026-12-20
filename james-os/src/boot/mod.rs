@@ -1,10 +1,10 @@
-use x86_64::VirtAddr;
 use crate::boot::frame_buffer::FrameBuffer;
-use crate::boot::memory::{MemoryRegion, MAX_MEMORY_REGIONS};
+use crate::boot::memory::{MAX_MEMORY_REGIONS, MemoryRegion};
+use x86_64::VirtAddr;
 
+pub mod frame_buffer;
 pub mod limine;
 pub mod memory;
-pub mod frame_buffer;
 
 pub struct BootInfo {
     memory_map: [MemoryRegion; MAX_MEMORY_REGIONS],
