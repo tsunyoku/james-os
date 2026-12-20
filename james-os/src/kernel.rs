@@ -1,21 +1,21 @@
+use conquer_once::spin::OnceCell;
 use crate::{allocator, gdt, interrupts, memory};
-use limine::request::{FramebufferResponse, MemmapResponse};
-use x86_64::VirtAddr;
+pub use crate::boot::BootInfo;
 
-pub struct BootInfo {
-    pub memory_map: &'static MemmapResponse,
-    pub physical_memory_offset: VirtAddr,
-    pub frame_buffer: &'static FramebufferResponse,
-}
+static BOOT_INFO: OnceCell<BootInfo> = OnceCell::uninit();
 
 /// # Panics
 /// May panic if initialising the heap fails.
-pub fn init(boot_info: &BootInfo) {
+pub fn init(boot_info: BootInfo) {
+    BOOT_INFO.try_init_once(|| boot_info).expect("kernel::init should only be called once");
+
     gdt::init();
     interrupts::init();
 
-    let mut mapper = unsafe { memory::init(boot_info.physical_memory_offset) };
-    let mut frame_allocator = unsafe { memory::BootInfoFrameAllocator::new(boot_info.memory_map) };
+    let borrowed_boot_info = unsafe { BOOT_INFO.get_unchecked() };
+
+    let mut mapper = unsafe { memory::init(borrowed_boot_info.physical_memory_offset) };
+    let mut frame_allocator = unsafe { memory::BootInfoFrameAllocator::new(borrowed_boot_info.memory_map()) };
 
     allocator::init_heap(&mut mapper, &mut frame_allocator).expect("failed to initialise heap");
 }

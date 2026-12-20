@@ -6,7 +6,6 @@
 use core::hint::black_box;
 use core::panic::PanicInfo;
 use james_os::kernel::hlt_loop;
-use james_os::limine::BASE_REVISION;
 use james_os::qemu::{QemuExitCode, exit_qemu};
 use james_os::{serial_print, serial_println};
 use spin::LazyLock;
@@ -43,8 +42,6 @@ fn init_test_idt() {
 }
 
 pub extern "C" fn kernel_main() -> ! {
-    assert!(BASE_REVISION.is_supported());
-
     serial_print!("stack_overflow::_start...\t");
 
     james_os::gdt::init();

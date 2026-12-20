@@ -1,8 +1,7 @@
-use limine::memmap;
-use limine::request::MemmapResponse;
 use x86_64::registers::control::Cr3;
 use x86_64::structures::paging::{FrameAllocator, OffsetPageTable, PageTable, PhysFrame, Size4KiB};
 use x86_64::{PhysAddr, VirtAddr};
+use crate::boot::memory::{MemoryRegion, MemoryType};
 
 /// # Safety
 /// This function is unsafe as it can only assume that the entire physical memory is mapped at `physical_memory_offset`.
@@ -30,7 +29,7 @@ unsafe fn get_active_level_4_table(physical_memory_offset: VirtAddr) -> &'static
 }
 
 pub struct BootInfoFrameAllocator {
-    memory_map: &'static MemmapResponse,
+    memory_regions: &'static [MemoryRegion],
     next: usize,
 }
 
@@ -39,19 +38,18 @@ impl BootInfoFrameAllocator {
     /// This function is unsafe as it can only assume that the passed memory map is valid.
     /// "valid" in this context means that all frames marked usable truly are.
     #[must_use]
-    pub unsafe fn new(memory_map: &'static MemmapResponse) -> Self {
+    pub unsafe fn new(memory_regions: &'static [MemoryRegion]) -> Self {
         Self {
-            memory_map,
+            memory_regions,
             next: 0,
         }
     }
 
     fn usable_frames(&self) -> impl Iterator<Item = PhysFrame> {
         let usable_regions = self
-            .memory_map
-            .entries()
+            .memory_regions
             .iter()
-            .filter(|r| r.type_ == memmap::MEMMAP_USABLE);
+            .filter(|r| r.memory_type == MemoryType::Usable);
 
         let address_ranges = usable_regions.map(|r| r.base..(r.base + r.length));
 
