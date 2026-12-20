@@ -1,4 +1,4 @@
-use crate::{allocator, gdt, graphics, interrupts, memory};
+use crate::{allocator, gdt, interrupts, memory};
 use limine::request::{FramebufferResponse, MemmapResponse};
 use x86_64::VirtAddr;
 
@@ -11,9 +11,6 @@ pub struct BootInfo {
 /// # Panics
 /// May panic if initialising the heap fails.
 pub fn init(boot_info: &BootInfo) {
-    // TODO: first frame buffer is probably wrong
-    graphics::init(boot_info.frame_buffer.framebuffers().first().unwrap());
-
     gdt::init();
     interrupts::init();
 
