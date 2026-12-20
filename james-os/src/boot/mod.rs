@@ -1,8 +1,7 @@
-use crate::boot::frame_buffer::FrameBuffer;
 use crate::boot::memory::{MAX_MEMORY_REGIONS, MemoryRegion};
+use crate::graphics::frame_buffer::FrameBuffer;
 use x86_64::VirtAddr;
 
-pub mod frame_buffer;
 pub mod limine;
 pub mod memory;
 

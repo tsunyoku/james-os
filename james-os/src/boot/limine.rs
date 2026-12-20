@@ -1,6 +1,6 @@
 use crate::boot::BootInfo;
-use crate::boot::frame_buffer::FrameBuffer;
 use crate::boot::memory::{MAX_MEMORY_REGIONS, MemoryRegion, MemoryType};
+use crate::graphics::frame_buffer::FrameBuffer;
 use limine::request::{FramebufferRequest, HhdmRequest, MemmapRequest};
 use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
 use x86_64::VirtAddr;

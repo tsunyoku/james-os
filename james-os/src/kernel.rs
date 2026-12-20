@@ -1,5 +1,5 @@
 pub use crate::boot::BootInfo;
-use crate::{allocator, gdt, interrupts, memory};
+use crate::{allocator, gdt, graphics, interrupts, memory};
 use conquer_once::spin::OnceCell;
 
 static BOOT_INFO: OnceCell<BootInfo> = OnceCell::uninit();
@@ -11,10 +11,14 @@ pub fn init(boot_info: BootInfo) {
         .try_init_once(|| boot_info)
         .expect("kernel::init should only be called once");
 
+    let borrowed_boot_info = unsafe { BOOT_INFO.get_unchecked() };
+
+    if let Some(frame_buffer) = &borrowed_boot_info.frame_buffer {
+        graphics::writer::init(frame_buffer);
+    }
+
     gdt::init();
     interrupts::init();
-
-    let borrowed_boot_info = unsafe { BOOT_INFO.get_unchecked() };
 
     let mut mapper = unsafe { memory::init(borrowed_boot_info.physical_memory_offset) };
     let mut frame_allocator =
