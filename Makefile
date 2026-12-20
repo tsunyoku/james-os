@@ -1,3 +1,5 @@
+QEMUFLAGS ?=
+
 .PHONY: all
 all: edk2-ovmf-bins build
 	qemu-system-x86_64 \
@@ -5,7 +7,8 @@ all: edk2-ovmf-bins build
 		-drive if=pflash,unit=0,format=raw,file=edk2-ovmf-bins/ovmf-code-x86_64.fd,readonly=on \
 		-cdrom kernel.iso \
 		-device isa-debug-exit,iobase=0xf4,iosize=0x04 \
-		-serial stdio
+		-serial stdio \
+		$(QEMUFLAGS)
 
 edk2-ovmf-bins:
 	curl -L https://github.com/osdev0/edk2-ovmf-nightly/releases/latest/download/edk2-ovmf-bins.tar.gz | gunzip | tar -xf -
@@ -13,11 +16,11 @@ edk2-ovmf-bins:
 limine/limine:
 	rm -rf limine
 	git clone https://github.com/limine-bootloader/limine.git --branch=v11.x-binary --depth=1
-	$(MAKE) -C limine
+	"$(MAKE)" -C limine
 
 .PHONY: kernel
 kernel:
-	$(MAKE) -C james-os
+	"$(MAKE)" -C james-os
 
 .PHONY: build
 build: limine/limine kernel
